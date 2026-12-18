@@ -1,0 +1,6 @@
+PySide6>=6.6
+PyMuPDF>=1.24
+pymupdf-fonts>=1.0.5
+opencv-python-headless>=4.8
+numpy>=1.26
+Pillow>=10.0
