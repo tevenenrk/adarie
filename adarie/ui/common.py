@@ -12,7 +12,7 @@ from PySide6.QtCore import (QObject, QPointF, QRectF, QSettings, QThread, QTimer
                             Signal)
 from PySide6.QtGui import (QColor, QDesktopServices, QImage, QMouseEvent, QPainter, QPen,
                            QPixmap)
-from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
                                QProgressDialog, QPushButton, QSizePolicy, QToolButton,
                                QVBoxLayout, QWidget)
 
@@ -438,6 +438,19 @@ class PageView(QWidget):
 
     def leaveEvent(self, _e):  # noqa: N802
         self.hovered.emit(None)
+
+
+def ocr_language_combo() -> QComboBox:
+    """Lista wyboru języka OCR (z kombinacjami, np. polski + niemiecki); pamięta ostatni wybór."""
+    from ..core import ocr
+    box = QComboBox()
+    for label, code in ocr.language_options():
+        box.addItem(label, code)
+    last = settings().value("ocr/lang", "")
+    idx = box.findData(last) if last else -1
+    box.setCurrentIndex(idx if idx >= 0 else 0)
+    box.currentIndexChanged.connect(lambda _i: settings().setValue("ocr/lang", box.currentData()))
+    return box
 
 
 def debounce(widget: QWidget, ms: int, fn: Callable[[], None]) -> Callable[[], None]:

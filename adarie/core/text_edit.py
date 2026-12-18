@@ -42,10 +42,11 @@ def _span_style(span: dict) -> TextStyle:
                      font=style_from_span(span["font"], span["flags"]))
 
 
-def get_lines(page: pymupdf.Page) -> list[TextLine]:
-    """Zwraca linie tekstu strony (w kolejności czytania)."""
+def get_lines(page: pymupdf.Page, textpage: pymupdf.TextPage | None = None) -> list[TextLine]:
+    """Zwraca linie tekstu strony (w kolejności czytania). textpage – np. wynik OCR."""
     out = []
-    data = page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP)
+    data = page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP,
+                         textpage=textpage)
     for block in data["blocks"]:
         if block.get("type") != 0:
             continue

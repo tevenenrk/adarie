@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFormLay
 from ..core import images, ocr, scan
 from .common import (IMAGE_FILTER, FileDropMixin, ask_dir, ask_open_files, ask_save_file,
                      bgr_to_qpixmap, button, debounce, done_with_files, error, header, hbox,
-                     hint, run_task, vbox)
+                     hint, ocr_language_combo, run_task, vbox)
 
 PREVIEW_MAX = 1400
 
@@ -258,13 +258,8 @@ class ScannerTool(QWidget):
         self.dpi.setValue(300)
         self.dpi.setSuffix(" DPI")
         self.ocr = QCheckBox("Rozpoznaj tekst (OCR) – PDF z możliwością wyszukiwania")
-        self.ocr_lang = QComboBox()
+        self.ocr_lang = ocr_language_combo()
         langs = ocr.available_languages()
-        for l in langs:
-            self.ocr_lang.addItem(f"{l} – {ocr.LANGUAGE_NAMES.get(l, l)}", l)
-        if "pol" in langs and "eng" in langs:
-            self.ocr_lang.insertItem(0, "pol+eng – polski i angielski", "pol+eng")
-        self.ocr_lang.setCurrentIndex(0)
         if not langs:
             self.ocr.setEnabled(False)
             self.ocr.setToolTip("Brak danych OCR (folder tessdata)")

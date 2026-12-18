@@ -77,3 +77,39 @@ def test_ocr_tool_open(win, photo):
     ot = win.tool(ocr_tool.OcrTool)
     ot.open(photo[0])
     assert ot.doc.page_count == 1
+
+
+def test_ai_tool_with_fake_gemini(win, text_pdf, monkeypatch):
+    import json
+
+    from adarie.core import ai, gemini
+    from adarie.ui import ai_tool
+
+    t = win.tool(ai_tool.AiTool)
+    # bez klucza: client() zwraca None (komunikat błędu pomijamy)
+    t.conn.key.setText("")
+    monkeypatch.setattr(ai_tool, "error", lambda *a, **k: None)
+    assert t.conn.client() is None
+
+    # poprawianie strony poleceniem
+    ed = t.edit
+    ed.open(text_pdf)
+    page = ed.doc[0]
+    pl = ai.page_lines(page)
+    idx = next(i for i, l in enumerate(pl.lines) if l.text.startswith("Faktura"))
+    reply = {"candidates": [{"content": {"parts": [{"text": json.dumps(
+        {"edits": [{"id": idx, "new_text": "Faktura dla firmy Nowak"}], "comment": "Zmieniono nazwę"})}]}}]}
+    fake = gemini.GeminiClient("K", transport=lambda *a: (200, json.dumps(reply).encode()))
+    edits, comment = ai.propose_edits(fake, page, pl, "zmień firmę na Nowak")
+    ed._show_edits((pl, edits, comment))
+    assert ed.table.rowCount() == 1 and ed.table.item(0, 2).text() == "Faktura dla firmy Nowak"
+    ed.table.item(0, 2).setText("Faktura dla firmy Kowalski")  # ręczna poprawka propozycji
+    ed.apply()
+    assert "Faktura dla firmy Kowalski" in ed.doc[0].get_text()
+    ed.undo()
+    assert "Żółć" in ed.doc[0].get_text()
+
+    # tłumacz – wyświetlenie i zapis
+    t.translate._show_fragments(["<h1>Titel</h1><p>Text äöü</p>"])
+    frags = t.translate._current_fragments()
+    assert frags == ["<h1>Titel</h1><p>Text äöü</p>"]

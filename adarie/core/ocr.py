@@ -71,6 +71,20 @@ def available_languages(tessdata: str | None = None) -> list[str]:
     return [l for l in langs if l not in ("osd", "equ")]
 
 
+def language_options(tessdata: str | None = None) -> list[tuple[str, str]]:
+    """Pozycje listy wyboru języka OCR: (etykieta, kod), łącznie z kombinacjami."""
+    langs = available_languages(tessdata)
+    opts = []
+    combos = [("pol+eng", "polski + angielski"), ("pol+deu", "polski + niemiecki"),
+              ("deu+eng", "niemiecki + angielski"), ("pol+eng+deu", "polski + angielski + niemiecki")]
+    for code, label in combos:
+        if all(c in langs for c in code.split("+")):
+            opts.append((label, code))
+    for l in langs:
+        opts.append((LANGUAGE_NAMES.get(l, l), l))
+    return opts
+
+
 def ensure_ocr(lang: str) -> str:
     tessdata = find_tessdata()
     if not tessdata:

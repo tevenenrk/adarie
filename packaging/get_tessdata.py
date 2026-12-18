@@ -7,7 +7,7 @@ import sys
 import urllib.request
 
 BASE = "https://raw.githubusercontent.com/tesseract-ocr/tessdata/main/{}.traineddata"
-DEFAULT = ["pol", "eng"]
+DEFAULT = ["pol", "eng", "deu"]
 
 
 def main(langs):

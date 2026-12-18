@@ -58,6 +58,20 @@ def run_checks() -> list[tuple[str, bool, str]]:
         out = scan.process(img, scan.ScanSettings(quad=q, filter="bw"))
         return f"quad={q is not None} out={out.shape}"
 
+    def ai_check():
+        import ssl
+
+        from .core import ai, gemini
+        ctx = ssl.create_default_context()
+        certs = len(ctx.get_ca_certs())
+        out = os.path.join(tempfile.gettempdir(), "adarie-selftest-ai.pdf")
+        ai.html_pages_to_pdf(["<h1>Übersetzung</h1><p>Zażółć gęślą jaźń</p>"], out)
+        with pymupdf.open(out) as d:
+            assert "Übersetzung" in d[0].get_text()
+        os.remove(out)
+        assert gemini.API_ROOT.startswith("https://")
+        return f"certyfikaty CA: {certs}"
+
     def gui_check():
         from PySide6.QtWidgets import QApplication
 
@@ -73,6 +87,7 @@ def run_checks() -> list[tuple[str, bool, str]]:
     check("pdf", pdf_check)
     check("ocr", ocr_check)
     check("opencv", cv_check)
+    check("moduł AI", ai_check)
     check("interfejs", gui_check)
     return results
 

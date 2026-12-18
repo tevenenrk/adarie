@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFormLayout, QGroupBox, 
 
 from ..core import ocr, pdf_ops
 from .common import (ANY_FILTER, FileDropMixin, PageView, ask_open_file, ask_save_file, button,
-                     done_with_files, error, header, hbox, hint, run_task, suffixed, vbox)
+                     done_with_files, error, header, hbox, hint, ocr_language_combo, run_task, suffixed,
+                     vbox)
 
 
 class _ScrollDrop(FileDropMixin, QScrollArea):
@@ -30,12 +31,8 @@ class OcrTool(QWidget):
         self.path = ""
         self.page_no = 0
 
-        self.lang = QComboBox()
+        self.lang = ocr_language_combo()
         langs = ocr.available_languages()
-        if "pol" in langs and "eng" in langs:
-            self.lang.addItem("polski + angielski", "pol+eng")
-        for l in langs:
-            self.lang.addItem(ocr.LANGUAGE_NAMES.get(l, l), l)
         self.mode = QComboBox()
         self.mode.addItem("Automatycznie (OCR tylko dla skanów)", "auto")
         self.mode.addItem("Zawsze OCR", "ocr")

@@ -15,8 +15,13 @@ Funkcje:
     (kolor / szarość / czarno-biały, jasność, kontrast, ostrość…), opcjonalnie z OCR.
   • Edycja tekstu – zmiana linii tekstu, wyszukaj i zamień, dodawanie tekstu,
     usuwanie / zamalowywanie fragmentów.
-  • Rozpoznawanie tekstu (OCR) – odczyt tekstu ze skanów i zdjęć, zapis do .txt,
-    tworzenie PDF z możliwością wyszukiwania.
+  • Rozpoznawanie tekstu (OCR) – polski, angielski, niemiecki: odczyt tekstu ze skanów
+    i zdjęć, zapis do .txt, tworzenie PDF z możliwością wyszukiwania.
+  • Asystent AI (Gemini) – tłumacz dokumentów, poprawianie strony poleceniem
+    („zmień datę na…”), streszczenia, dane z faktur do CSV, pytania do dokumentu.
+    Wymaga klucza API: https://aistudio.google.com/apikey – wklej go w polu
+    „Klucz API” w module AI. Dokumenty są wysyłane do Google tylko po kliknięciu
+    przycisku w module AI.
 
 Języki OCR: pliki *.traineddata w folderze _internal\tessdata
 (lub „tessdata” obok Adarie.exe). Kolejne języki można pobrać z

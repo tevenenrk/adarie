@@ -11,8 +11,8 @@ pracy z plikami PDF i zdjęciami dokumentów. Działa w całości lokalnie, bez 
 | **Obrazy i formaty** | Strony PDF → JPG / PNG / WEBP / TIFF / BMP (także wielostronicowy TIFF), zdjęcia → PDF (A4/A5/A3/Letter lub rozmiar obrazu), zmiana formatu plików graficznych, wyciąganie obrazów z PDF, przekodowanie i zmniejszanie obrazów w PDF (jakość, DPI, odcienie szarości). |
 | **Skaner zdjęć** | Zdjęcie kartki z telefonu → wyprostowany skan: automatyczne wykrycie kartki, ręczna korekta narożników, tryby *kolor ulepszony* (usuwa cienie), *szarość*, *czarno-biały*; jasność, kontrast, gamma, ostrość, nasycenie, próg, odszumianie, obrót, przycięcie brzegów; zapis do PDF (opcjonalnie z OCR) lub obrazów. |
 | **Edycja tekstu w PDF** | Kliknięcie w linię tekstu → zmiana treści, rozmiaru, koloru, czcionki; wyszukaj i zamień w całym dokumencie; dodawanie nowego tekstu; usuwanie tekstu z zaznaczonego obszaru; zamalowanie obszaru; cofnij/ponów. |
-| **Rozpoznawanie tekstu (OCR)** | Odczyt tekstu ze stron i zdjęć (polski, angielski, inne języki po dodaniu danych), OCR zaznaczonego fragmentu, zapis do `.txt`, tworzenie PDF z niewidoczną warstwą tekstu (można wyszukiwać i kopiować). |
-| **Asystent AI** | Etap 2 – patrz „Plan”. |
+| **Rozpoznawanie tekstu (OCR)** | Odczyt tekstu ze stron i zdjęć (polski, angielski, niemiecki i ich kombinacje; inne języki po dodaniu danych), OCR zaznaczonego fragmentu, zapis do `.txt`, tworzenie PDF z niewidoczną warstwą tekstu (można wyszukiwać i kopiować). |
+| **Asystent AI (Gemini)** | **Tłumacz** – całe dokumenty/skany lub wklejony tekst na wybrany język (polski, niemiecki, angielski…), zapis tłumaczenia do PDF lub .txt. **Popraw stronę poleceniem** – opisujesz zmianę słowami („zmień datę na…”), AI proponuje zmiany linii, Ty je zatwierdzasz/poprawiasz, program nanosi je na stronę (także na skanach). **Zapytaj / wyciągnij dane** – streszczenie, dane z faktury do CSV (Excel), przepisanie tekstu przez AI (również pismo ręczne), poprawa błędów, własne pytania. |
 
 ## Pobranie gotowego programu
 
@@ -34,7 +34,7 @@ Uruchomienie bez budowania: `run_dev.bat` (albo `python run_adarie.py`).
 
 ```bash
 pip install -r requirements-dev.txt
-python packaging/get_tessdata.py         # dane OCR: pol, eng → ./tessdata
+python packaging/get_tessdata.py         # dane OCR: pol, eng, deu → ./tessdata
 QT_QPA_PLATFORM=offscreen TESSDATA_PREFIX=$PWD/tessdata python -m pytest
 python -m adarie                          # uruchomienie
 python -m adarie --selftest               # autotest (używany też w CI na zbudowanym exe)
@@ -43,7 +43,7 @@ python -m adarie --selftest               # autotest (używany też w CI na zbud
 Struktura:
 
 ```
-adarie/core/      logika bez interfejsu (testowana): pdf_ops, images, scan, text_edit, ocr, fonts
+adarie/core/      logika bez interfejsu (testowana): pdf_ops, images, scan, text_edit, ocr, fonts, gemini, ai
 adarie/ui/        interfejs PySide6 – po jednym pliku na narzędzie
 packaging/        PyInstaller (.spec), pobieranie tessdata, ikona, plik CZYTAJ_MNIE
 tests/            testy pytest (logika + testy dymne interfejsu)
@@ -62,13 +62,16 @@ Skany nie mają tekstu – najpierw OCR albo „zamaluj obszar” + „dodaj tek
 
 ### Licencje
 
-PyMuPDF jest na licencji AGPL-3.0 (lub komercyjnej od Artifex). Do użytku własnego/wewnętrznego
-nie ma to znaczenia; przy dystrybucji programu innym osobom obowiązują warunki AGPL
-(udostępnienie kodu źródłowego) albo należy wykupić licencję komercyjną.
+Program jest przeznaczony do użytku własnego. PyMuPDF jest na licencji AGPL-3.0 – przy ewentualnym
+przekazywaniu programu innym osobom trzeba by spełnić jej warunki albo kupić licencję komercyjną.
 
-## Plan (etap 2 – AI)
+## Moduł AI – konfiguracja
 
-- „Popraw tę stronę” – opis zmiany słowami, AI przygotowuje nową treść,
-- streszczenia, tłumaczenia, poprawianie błędów OCR,
-- wyciąganie danych z faktur/formularzy do CSV/Excel,
-- konfiguracja dostawcy i klucza API w ustawieniach; dokument wysyłany tylko na żądanie.
+1. Utwórz klucz API na <https://aistudio.google.com/apikey>.
+2. W programie: **Asystent AI (Gemini)** → wklej klucz w pole „Klucz API”
+   (zapamiętywany w ustawieniach użytkownika Windows; można też ustawić zmienną `GEMINI_API_KEY`).
+3. Model: domyślnie `gemini-flash-latest`; przycisk „Pobierz listę modeli” pokazuje modele dostępne
+   dla Twojego klucza, „Sprawdź połączenie” wysyła próbne zapytanie.
+
+Dane do Gemini są wysyłane wyłącznie po kliknięciu przycisku w module AI (obraz i tekst wybranych stron).
+Pozostałe narzędzia działają w pełni lokalnie.
