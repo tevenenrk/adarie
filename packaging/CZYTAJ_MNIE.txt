@@ -1,0 +1,26 @@
+ADARIE – narzędzia PDF (wersja przenośna, bez instalacji)
+==========================================================
+
+Uruchomienie: kliknij dwukrotnie Adarie.exe.
+Cały folder można skopiować na pendrive lub dowolny dysk – program niczego
+nie instaluje. Ustawienia (ostatnie foldery, rozmiar okna) są zapamiętywane
+w rejestrze użytkownika (HKCU\Software\Adarie).
+
+Funkcje:
+  • Strony: rozdziel i złącz – łączenie PDF i zdjęć, zmiana kolejności, obracanie,
+    usuwanie stron, podział na pojedyncze strony / zakresy / części.
+  • Obrazy i formaty – PDF → JPG/PNG/WEBP/TIFF, zdjęcia → PDF, zmiana formatu
+    obrazów, wyciąganie i zmniejszanie obrazów w PDF.
+  • Skaner – zdjęcie dokumentu z telefonu → wyprostowany, czysty skan
+    (kolor / szarość / czarno-biały, jasność, kontrast, ostrość…), opcjonalnie z OCR.
+  • Edycja tekstu – zmiana linii tekstu, wyszukaj i zamień, dodawanie tekstu,
+    usuwanie / zamalowywanie fragmentów.
+  • Rozpoznawanie tekstu (OCR) – odczyt tekstu ze skanów i zdjęć, zapis do .txt,
+    tworzenie PDF z możliwością wyszukiwania.
+
+Języki OCR: pliki *.traineddata w folderze _internal\tessdata
+(lub „tessdata” obok Adarie.exe). Kolejne języki można pobrać z
+https://github.com/tesseract-ocr/tessdata i wrzucić do tego folderu.
+
+Jeśli Windows SmartScreen pokaże ostrzeżenie („Nieznany wydawca”), wybierz
+„Więcej informacji” → „Uruchom mimo to” – program nie jest podpisany certyfikatem.

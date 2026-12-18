@@ -1,0 +1,66 @@
+name: Build Windows (portable)
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - run: pip install -r requirements-dev.txt
+      - run: python packaging/get_tessdata.py
+      - run: python -m pytest -q
+        env:
+          QT_QPA_PLATFORM: offscreen
+          TESSDATA_PREFIX: ${{ github.workspace }}/tessdata
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python packaging/get_tessdata.py
+      - name: Build with PyInstaller
+        run: pyinstaller packaging/adarie.spec --noconfirm
+      - name: Self-test of the built program
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\Adarie\Adarie.exe" -ArgumentList "--selftest" -Wait -PassThru
+          Get-Content "dist\Adarie\adarie-selftest.txt"
+          Remove-Item "dist\Adarie\adarie-selftest.txt"
+          if ($p.ExitCode -ne 0) { throw "Self-test failed ($($p.ExitCode))" }
+      - name: Add readme to package
+        shell: pwsh
+        run: Copy-Item "packaging\CZYTAJ_MNIE.txt" "dist\Adarie\CZYTAJ_MNIE.txt"
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "dist\Adarie" -DestinationPath "Adarie-portable-win64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Adarie-portable-win64
+          path: dist/Adarie
+          retention-days: 30
+      - name: Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Adarie-portable-win64.zip

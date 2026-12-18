@@ -50,6 +50,11 @@ def _setup_paths() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _setup_paths()
+    argv = sys.argv if argv is None else argv
+    if "--selftest" in argv:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from .selftest import main as selftest
+        return selftest()
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QFont, QIcon
     from PySide6.QtWidgets import QApplication
@@ -57,7 +62,6 @@ def main(argv: list[str] | None = None) -> int:
     from . import APP_NAME
     from .ui.main_window import MainWindow
 
-    argv = sys.argv if argv is None else argv
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(argv)
     app.setApplicationName(APP_NAME)
